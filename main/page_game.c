@@ -20,6 +20,7 @@
 #include "ui_page_style.h"
 #include "launcher_icons.h"
 #include "game_pet_companion.h"
+#include "game_glass_control.h"
 #include "CompanionTheme.h"
 
 #define BG lv_color_black()
@@ -28,7 +29,7 @@
 LV_FONT_DECLARE(font_puhui_16_4);
 
 /* --- sub-game state ------------------------------------------------------ */
-typedef enum { SUB_LAUNCHER, SUB_2048, SUB_MUYU, SUB_COMPANION } sub_t;
+typedef enum { SUB_LAUNCHER, SUB_2048, SUB_MUYU, SUB_COMPANION, SUB_GLASS } sub_t;
 static sub_t s_sub = SUB_LAUNCHER;
 static void sub_show(sub_t s);
 static void sub_launcher_cb(lv_event_t *e);
@@ -493,6 +494,11 @@ static void icon_companion_cb(lv_event_t *event)
     (void)event;
     sub_show(SUB_COMPANION);
 }
+static void icon_glass_cb(lv_event_t *event)
+{
+    (void)event;
+    sub_show(SUB_GLASS);
+}
 static void companion_back(void)
 {
     sub_show(SUB_LAUNCHER);
@@ -508,7 +514,7 @@ static void build_launcher(lv_obj_t *parent)
     ui_page_make_header_image(s_launcher, &launcher_icon_game, "游戏", "选择玩法");
 
     lv_obj_t *row = lv_obj_create(s_launcher);
-    lv_obj_set_size(row, LV_HOR_RES - 20, 180);
+    lv_obj_set_size(row, LV_HOR_RES - 20, 238);
     lv_obj_align(row, LV_ALIGN_TOP_MID, 0, 58);
     lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -520,7 +526,7 @@ static void build_launcher(lv_obj_t *parent)
     make_icon_btn(row, "🔢", "2048", icon_2048_cb, 0x5C8DFF);      /* blue  */
     make_icon_btn(row, "🪵", app_language_text("敲木鱼", "Wooden fish"), icon_muyu_cb, 0xF5B041);    /* amber */
     lv_obj_t *companion = make_icon_btn(row, "o_o", app_language_text("芽伴同行", "Pet Ring"), icon_companion_cb, PET_THEME_PAPER);
-    lv_obj_set_size(companion, 284, 96);
+    lv_obj_set_size(companion, 284, 80);
     ui_page_style_button(companion,PET_THEME_PAPER,PET_THEME_MINT,16);
     lv_obj_set_style_border_color(companion,lv_color_hex(PET_THEME_LINE),0);
     lv_obj_set_style_text_color(lv_obj_get_child(companion,0),lv_color_hex(PET_THEME_LEAF),0);
@@ -536,10 +542,10 @@ static void build_launcher(lv_obj_t *parent)
     lv_obj_align(companion_hint, LV_ALIGN_LEFT_MID, 52, 27);
     lv_label_set_text(companion_hint, app_language_text("请连接T-QT-C6以开始游戏", "Connect T-QT-C6 to start"));
 
-    lv_obj_t *hint = lv_label_create(s_launcher);
-    lv_label_set_text(hint, app_language_text("选择一个游戏", "Choose a game"));
-    lv_obj_set_style_text_color(hint, lv_color_hex(0x8C9AA3), 0);
-    lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -16);
+    lv_obj_t *glass = make_icon_btn(row, "[o-o]", app_language_text("眼镜手势", "Glass Gesture"), icon_glass_cb, PET_THEME_BLUE);
+    lv_obj_set_size(glass, 284, 66);
+    lv_obj_set_style_text_color(lv_obj_get_child(glass,0),lv_color_hex(PET_THEME_INK),0);
+    lv_obj_set_style_text_color(lv_obj_get_child(glass,1),lv_color_hex(PET_THEME_INK),0);
 }
 
 /* --- sub switching ------------------------------------------------------- */
@@ -554,6 +560,7 @@ static void sub_launcher_cb(lv_event_t *e)
 static void sub_show(sub_t s)
 {
     if (s_sub == SUB_COMPANION) game_pet_companion_exit();
+    if (s_sub == SUB_GLASS) game_glass_control_exit();
     s_companion_card_status = NULL;
     s_sub = s;
     lv_obj_t *root = esp_xiaozhi_chat_display_page_root();
@@ -567,6 +574,8 @@ static void sub_show(sub_t s)
         build_launcher(root);
     } else if (s == SUB_2048) {
         build_2048(root);
+    } else if (s == SUB_GLASS) {
+        game_glass_control_build(root, companion_back);
     } else if (s == SUB_COMPANION) {
         game_pet_companion_build(root, companion_back);
     } else {
@@ -590,6 +599,7 @@ esp_err_t page_game_on_enter(void)
 esp_err_t page_game_on_exit(void)
 {
     if (s_sub == SUB_COMPANION) game_pet_companion_exit();
+    if (s_sub == SUB_GLASS) game_glass_control_exit();
     /* The page manager clears the page root on the next switch; any static
      * pointers into the widgets we built become dangling. Reset the sub-game
      * state and all cached widget pointers so a later tick / gesture can
@@ -618,7 +628,7 @@ esp_err_t page_game_on_exit(void)
 
 bool page_game_on_gesture(ui_gesture_t g)
 {
-    if (s_sub == SUB_COMPANION) {
+    if (s_sub == SUB_COMPANION || s_sub == SUB_GLASS) {
         if (g == UI_GESTURE_SWIPE_RIGHT) companion_back();
         return g != UI_GESTURE_TAP;
     }
@@ -664,6 +674,7 @@ bool page_game_on_gesture(ui_gesture_t g)
 void page_game_on_tick(uint32_t ms)
 {
     if (s_sub == SUB_COMPANION) game_pet_companion_tick(ms);
+    if (s_sub == SUB_GLASS) game_glass_control_tick(ms);
     if (s_sub == SUB_LAUNCHER && s_companion_card_status != NULL) {
         app_petlink_state_t state;
         app_petlink_get_state(&state);

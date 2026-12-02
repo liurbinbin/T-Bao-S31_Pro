@@ -10,14 +10,20 @@ def source(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def sdk_source(text, major):
+def sdk_source(text, major, minor=5):
     """只展开本模块的 SDK 版本条件，检查实际选中分支，不调用编译器。"""
     result, stack = [], []
     active = True
     for line in text.splitlines():
         directive = line.strip()
         match = re.fullmatch(r"#if ESP_IDF_VERSION_MAJOR (>=|<) 6", directive)
-        if match:
+        callback_match = re.fullmatch(r"#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL\(5,5,0\)", directive)
+        if callback_match:
+            # 主版本用例中的 IDF 5 按 5.5 处理；回调 API 单独做版本覆盖。
+            condition = (major, minor) >= (5, 5)
+            stack.append((active, condition))
+            active = active and condition
+        elif match:
             condition = major >= 6 if match.group(1) == ">=" else major < 6
             stack.append((active, condition))
             active = active and condition
@@ -248,6 +254,13 @@ class PetLinkContractTest(unittest.TestCase):
         self.assertIn("lv_obj_set_pos(s_popup,12,48)", page)
         self.assertIn("button(root,14,266,292,46", page)
         self.assertIn("LV_EVENT_PRESSED", page)
+
+    def test_send_callback_matches_sdk_version(self):
+        text = source("components/petlink/src/PetLink.cpp")
+        self.assertIn('Endpoint::sent(const uint8_t*', sdk_source(text, 5, 4))
+        self.assertNotIn('Endpoint::sent(const esp_now_send_info_t*', sdk_source(text, 5, 4))
+        self.assertIn('Endpoint::sent(const esp_now_send_info_t*', sdk_source(text, 5, 5))
+        self.assertIn('Endpoint::sent(const esp_now_send_info_t*', sdk_source(text, 6, 1))
 
     def test_protocol_vendored_copy_matches_ring_when_available(self):
         ring = ROOT.parent / "T-QT-C6-main" / "libraries/PetLink/src"

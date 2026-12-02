@@ -23,6 +23,7 @@ typedef enum {
     MOTION_SOURCE_FOLLOW,
     MOTION_SOURCE_CALIBRATION,
     MOTION_SOURCE_RING,
+    MOTION_SOURCE_GLASS,
     MOTION_SOURCE_COUNT,
 } motion_source_t;
 
@@ -83,6 +84,10 @@ void motion_manager_get_state(motion_state_t *out_state);
 esp_err_t motion_manager_ring_session(bool active);
 esp_err_t motion_manager_ring_arm(void);
 void motion_manager_ring_stop(void);
+/* GlassLink 与 RingLink 使用独立的运动来源和授权令牌。 */
+esp_err_t motion_manager_glass_session(bool active);
+esp_err_t motion_manager_glass_arm(void);
+void motion_manager_glass_stop(void);
 
 /* 校准期间只接收校准/安全请求，其他来源恢复后必须提交新的请求。 */
 esp_err_t motion_manager_calibration_begin(motion_calibration_t *out_config);

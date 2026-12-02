@@ -287,6 +287,20 @@ static esp_err_t start_named_for_source(motion_source_t source,
     return motion_manager_start_sequence(source, segments, count);
 }
 
+uint32_t motion_behavior_spin_duration_ms(void)
+{
+    return MOTION_SPIN_360_DURATION_MS;
+}
+
+esp_err_t motion_behavior_glass_spin_step(uint32_t elapsed_ms)
+{
+    if (!s_ready || elapsed_ms >= MOTION_SPIN_360_DURATION_MS)
+        return ESP_ERR_INVALID_STATE;
+    motion_request_t request = make_request(0.0f, 1.0f, 120U);
+    request.ramp_ms = MOTION_SPIN_360_RAMP_MS;
+    return motion_manager_submit(MOTION_SOURCE_GLASS, &request);
+}
+
 esp_err_t motion_behavior_start_spin_360(bool clockwise)
 {
     if (!s_ready) {
