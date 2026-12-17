@@ -47,6 +47,7 @@
 #include "motion_behavior.h"
 #include "motion_mcp.h"
 #include "motion_manager.h"
+#include "motion_serial_debug.h"
 #include "motion_web_server.h"
 #include "app_settings.h"
 #include "app_language.h"
@@ -3838,6 +3839,13 @@ esp_err_t esp_xiaozhi_chat_app(void)
         if (motion_ret != ESP_OK) {
             ESP_LOGW(TAG, "Motion controls unavailable; UI and expressions continue: %s",
                      esp_err_to_name(motion_ret));
+        }
+        if (motion_ret == ESP_OK) {
+            esp_err_t motion_serial_ret = motion_serial_debug_start();
+            if (motion_serial_ret != ESP_OK) {
+                ESP_LOGW(TAG, "Motion serial debug unavailable: %s",
+                         esp_err_to_name(motion_serial_ret));
+            }
         }
         esp_err_t face_follow_ret = app_face_follow_init();
         if (face_follow_ret != ESP_OK) {

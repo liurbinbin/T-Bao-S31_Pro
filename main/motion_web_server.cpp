@@ -146,6 +146,8 @@ const char *source_name(motion_source_t source)
         return "Ring";
     case MOTION_SOURCE_GLASS:
         return "Glass";
+    case MOTION_SOURCE_SERIAL:
+        return "Serial";
     default:
         return "Idle";
     }

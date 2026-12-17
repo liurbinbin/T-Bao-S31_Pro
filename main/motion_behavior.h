@@ -14,6 +14,7 @@ typedef enum {
     MOTION_BEHAVIOR_ACTION_GREETING,
     MOTION_BEHAVIOR_ACTION_WIGGLE,
     MOTION_BEHAVIOR_ACTION_NOD,
+    MOTION_BEHAVIOR_ACTION_NOD_FULL,
 } motion_behavior_action_t;
 
 esp_err_t motion_behavior_init(void);
