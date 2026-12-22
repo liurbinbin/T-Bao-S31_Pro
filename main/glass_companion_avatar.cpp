@@ -31,8 +31,10 @@ extern "C" void glass_companion_avatar(uint16_t *pixels,const app_glasslink_stat
     const int lift=frame.sproutLift;
     frame.partner=false; // 复用宝仔和场景，不绘制芽伴，不改同步组件。
     pet::PixelRenderer renderer; pet::State unused{};
-    renderer.renderCompanionStage(unused,frame,pixels,GLASS_STAGE_WIDTH,GLASS_STAGE_HEIGHT);
     glass_art::Canvas c{pixels};
+    renderer.renderCompanionStage(unused,frame,pixels,GLASS_STAGE_WIDTH,GLASS_STAGE_HEIGHT);
+    // Glass Gesture keeps its original companion/gesture scene.
+    // The perspective driving scene belongs only to SUB_GLASS_BLE.
     glass_art::draw(c,x,21-lift-int((ms/700)%2),ms,s->link.connected,s->spinning);
     if(waiting || mode==glass_scene::Mode::Pairing) {
         for(int i=0;i<3;++i) c.box(65+i*6,28,2,2,(ms/250)%3==unsigned(i) ? rgb(117,174,104) : rgb(218,204,170));

@@ -17,7 +17,6 @@ struct Canvas {
         box(x,y,2,h,color); box(x+w-2,y,2,h,color);
     }
 };
-/* 双镜框、鼻梁、侧面电子模块与光学棱镜；不分配内存或调用显示驱动。 */
 constexpr void draw(Canvas &c,int x,int y,uint32_t ms,bool connected,bool spin) {
     const auto black=rgb(36,39,41),edge=rgb(86,91,92),lens=rgb(205,229,230);
     const int squash=spin ? int((ms/100)%6) : 0;

@@ -53,6 +53,7 @@
 #include "app_language.h"
 #include "app_pairing_code.h"
 #include "app_memory.h"
+#include "app_glass_ble.h"
 
 #include "app_chat_history.h"
 #include "app_sfx.h"
@@ -3835,6 +3836,10 @@ esp_err_t esp_xiaozhi_chat_app(void)
         app_chat_history_init();
         ui_page_manager_init(s_pages, PAGE_MAX);
         ui_control_center_init();
+        esp_err_t glass_ble_ret = app_glass_ble_init();
+        if (glass_ble_ret != ESP_OK) {
+            ESP_LOGW(TAG, "Glass BLE unavailable: %s", esp_err_to_name(glass_ble_ret));
+        }
         esp_err_t motion_ret = motion_behavior_init();
         if (motion_ret != ESP_OK) {
             ESP_LOGW(TAG, "Motion controls unavailable; UI and expressions continue: %s",
