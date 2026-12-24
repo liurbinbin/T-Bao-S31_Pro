@@ -1,5 +1,6 @@
 set(SOURCES "esp_xiaozhi_chat_app.c" "esp_xiaozhi_chat_display.c" "app_main.c" "wifi_provisioning.c" "app_audio_dsp.c"
             "app_chat_history.c" "app_sfx.c" "app_camera.c" "http_preview.c"             "app_music_player.c"
+             "app_flash_assets.c"
              "app_sdcard.c"
              "app_mp4_demux.c" "app_avi_demux.c" "app_video_overlay.c" "app_video_player.c"
              "app_recorder.c"

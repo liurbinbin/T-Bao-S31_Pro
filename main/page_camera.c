@@ -33,7 +33,7 @@
 
 #define TAG "PAGE_CAMERA"
 
-LV_FONT_DECLARE(font_puhui_16_4);
+LV_FONT_DECLARE(font_puhui_16_1);
 
 #define PREVIEW_TASK_STACK (12 * 1024)
 /* Poll faster than the camera frame interval (~47 ms at 21 fps) so every new
@@ -168,7 +168,7 @@ static void build_preview(void)
     ui_page_make_header_image(root, &launcher_icon_camera, "摄像头", "实时预览");
 
     s_status = lv_label_create(root);
-    lv_obj_set_style_text_font(s_status, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(s_status, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(s_status, lv_color_hex(0xF4F7F8), 0);
     lv_obj_set_style_text_align(s_status, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_width(s_status, LV_HOR_RES - 24);
@@ -176,7 +176,7 @@ static void build_preview(void)
     lv_label_set_text(s_status, app_language_text("预览启动中...", "Starting preview..."));
 
     s_ip_label = lv_label_create(root);
-    lv_obj_set_style_text_font(s_ip_label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(s_ip_label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(s_ip_label, lv_color_hex(0xFFB26B), 0);
     lv_obj_set_style_text_align(s_ip_label, LV_TEXT_ALIGN_RIGHT, 0);
     lv_obj_set_width(s_ip_label, LV_HOR_RES - 24);

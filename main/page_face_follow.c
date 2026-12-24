@@ -44,7 +44,7 @@
 #define FACE_BOX_COLOR      0x34C759
 #define FACE_BOX_BORDER_PX  3
 
-LV_FONT_DECLARE(font_puhui_16_4);
+LV_FONT_DECLARE(font_puhui_16_1);
 static lv_obj_t *s_canvas;
 static lv_color16_t *s_canvas_buf;
 static lv_obj_t *s_face_box;
@@ -134,7 +134,7 @@ static void show_background_popup(void)
                       app_language_text(
                           "后台运行已开启。返回表情主页、表情选择或 App 桌面后仍会继续跟随；进入小智 AI 或摄像头前，请先停止跟随。",
                           "Background follow is on. It continues on the face, expression, and app pages. Stop it before opening Xiaozhi AI or Camera."));
-    lv_obj_set_style_text_font(label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(label, lv_color_white(), 0);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 4);
@@ -150,7 +150,7 @@ static void show_background_popup(void)
     lv_obj_add_event_cb(button, background_popup_ok_cb, LV_EVENT_CLICKED, NULL);
     lv_obj_t *button_label = lv_label_create(button);
     lv_label_set_text(button_label, app_language_text("知道了", "OK"));
-    lv_obj_set_style_text_font(button_label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(button_label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(button_label, lv_color_white(), 0);
     lv_obj_center(button_label);
 
@@ -585,7 +585,7 @@ static esp_err_t build_page(void)
     if (s_status_label == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    lv_obj_set_style_text_font(s_status_label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(s_status_label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(s_status_label, lv_color_white(), 0);
     lv_obj_set_style_text_align(s_status_label, LV_TEXT_ALIGN_LEFT, 0);
     lv_obj_set_width(s_status_label, LV_HOR_RES - 128);
@@ -604,7 +604,7 @@ static esp_err_t build_page(void)
     if (s_action_button_label == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    lv_obj_set_style_text_font(s_action_button_label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(s_action_button_label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(s_action_button_label, lv_color_white(), 0);
     lv_label_set_text(s_action_button_label,
                       app_language_text("后台运行", "Background"));

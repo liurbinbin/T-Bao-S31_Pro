@@ -46,7 +46,7 @@
 #define LAUNCHER_LABEL_GAP    2
 #define LAUNCHER_LAUNCH_MS    120
 
-LV_FONT_DECLARE(font_puhui_16_4);
+LV_FONT_DECLARE(font_puhui_16_1);
 LV_FONT_DECLARE(font_puhui_20_4);
 LV_FONT_DECLARE(font_awesome_20_4);
 LV_FONT_DECLARE(font_awesome_30_4);
@@ -201,7 +201,7 @@ static void launcher_show_face_follow_guard_popup(void)
                         LV_EVENT_CLICKED, NULL);
     lv_obj_t *cancel_label = lv_label_create(cancel_button);
     lv_label_set_text(cancel_label, app_language_text("确认", "OK"));
-    lv_obj_set_style_text_font(cancel_label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(cancel_label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(cancel_label, lv_color_white(), 0);
     lv_obj_center(cancel_label);
 
@@ -219,7 +219,7 @@ static void launcher_show_face_follow_guard_popup(void)
     lv_obj_t *continue_label = lv_label_create(continue_button);
     lv_label_set_text(continue_label,
                       app_language_text("继续进入", "Continue"));
-    lv_obj_set_style_text_font(continue_label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(continue_label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(continue_label, lv_color_white(), 0);
     lv_obj_center(continue_label);
 
@@ -352,7 +352,7 @@ static void launcher_draw_item_label(lv_layer_t *layer,
                 item->center_y + LAUNCHER_BUBBLE_SIZE / 2 + LAUNCHER_LABEL_GAP,
                 item->center_x + LAUNCHER_LABEL_WIDTH / 2 - 1,
                 item->center_y + LAUNCHER_BUBBLE_SIZE / 2 + LAUNCHER_LABEL_GAP + 21);
-    launcher_draw_text(layer, app_language_text(item->label_zh, item->label_en), &font_puhui_16_4,
+    launcher_draw_text(layer, app_language_text(item->label_zh, item->label_en), &font_puhui_16_1,
                        lv_color_hex(0xD5D9E0), &label_area);
 }
 
@@ -363,6 +363,10 @@ static bool launcher_create_wallpaper(lv_obj_t *parent)
         return false;
     }
 
+    if (launcher_wallpaper_prepare() != ESP_OK) {
+        lv_obj_delete(wallpaper);
+        return false;
+    }
     lv_image_set_src(wallpaper, &launcher_wallpaper);
     lv_obj_set_size(wallpaper, LAUNCHER_WALLPAPER_W,
                     LAUNCHER_WALLPAPER_H);

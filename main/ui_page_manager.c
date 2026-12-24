@@ -26,7 +26,7 @@ static const char *TAG = "UI_PAGE_MGR";
  * page accidentally. */
 #define UI_NAV_EDGE_PX 28
 
-LV_FONT_DECLARE(font_puhui_16_4);
+LV_FONT_DECLARE(font_puhui_16_1);
 
 static const ui_page_t **s_pages = NULL;
 static int s_count = 0;
@@ -194,7 +194,7 @@ static void show_face_follow_guard_popup(ui_page_id_t blocked_page)
             ? "Background face follow is active. Stop it before opening %s."
             : "人脸跟随正在后台运行，请先停止跟随后再打开%s。",
         page_name);
-    lv_obj_set_style_text_font(label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(label, lv_color_white(), 0);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 4);
@@ -211,7 +211,7 @@ static void show_face_follow_guard_popup(ui_page_id_t blocked_page)
                         NULL);
     lv_obj_t *button_label = lv_label_create(button);
     lv_label_set_text(button_label, app_language_text("知道了", "OK"));
-    lv_obj_set_style_text_font(button_label, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(button_label, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(button_label, lv_color_white(), 0);
     lv_obj_center(button_label);
 

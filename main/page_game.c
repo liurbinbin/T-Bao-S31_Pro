@@ -28,7 +28,7 @@
 #define BG lv_color_black()
 #define FG lv_color_white()
 
-LV_FONT_DECLARE(font_puhui_16_4);
+LV_FONT_DECLARE(font_puhui_16_1);
 LV_FONT_DECLARE(font_puhui_20_4);
 
 /* --- sub-game state ------------------------------------------------------ */
@@ -47,6 +47,7 @@ static lv_obj_t *s_muyu_hint = NULL;
 static lv_obj_t *s_muyu_fx = NULL;        /* "+1" float label */
 static lv_obj_t *s_muyu_img = NULL;       /* animated wooden-fish image */
 static int s_muyu_frame = 0;              /* current GIF frame index */
+static uint8_t *s_muyu_pixels = NULL;
 static lv_image_dsc_t s_muyu_dsc = {0};
 
 /* --- Glass IMU drive scene --- */
@@ -349,7 +350,19 @@ static void muyu_set_frame(int idx)
     s_muyu_dsc.header.w = GIF_MUYU_GIF_W;
     s_muyu_dsc.header.h = GIF_MUYU_GIF_H;
     s_muyu_dsc.data_size = GIF_MUYU_GIF_W * GIF_MUYU_GIF_H * 2;
-    s_muyu_dsc.data = (const uint8_t *)gif_muyu_gif_frames[idx];
+    if (s_muyu_pixels == NULL) {
+        s_muyu_pixels = heap_caps_malloc(s_muyu_dsc.data_size,
+                                         MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        if (s_muyu_pixels == NULL) {
+            s_muyu_pixels = heap_caps_malloc(s_muyu_dsc.data_size,
+                                             MALLOC_CAP_8BIT);
+        }
+    }
+    if (s_muyu_pixels == NULL ||
+        muyu_gif_load_frame(idx, s_muyu_pixels, s_muyu_dsc.data_size) != ESP_OK) {
+        return;
+    }
+    s_muyu_dsc.data = s_muyu_pixels;
     lv_image_set_src(s_muyu_img, &s_muyu_dsc);
 }
 
@@ -604,7 +617,7 @@ static void build_launcher(lv_obj_t *parent)
     lv_obj_align(s_companion_card_status, LV_ALIGN_LEFT_MID, 52, 3);
     lv_label_set_text(s_companion_card_status, app_language_text("点击连接指环", "Connect your ring"));
     lv_obj_t *companion_hint = lv_label_create(companion);
-    lv_obj_set_style_text_font(companion_hint, &font_puhui_16_4, 0);
+    lv_obj_set_style_text_font(companion_hint, &font_puhui_16_1, 0);
     lv_obj_set_style_text_color(companion_hint, lv_color_hex(0x6E6E73), 0);
     lv_obj_align(companion_hint, LV_ALIGN_LEFT_MID, 52, 20);
     lv_label_set_text(companion_hint, app_language_text("请连接T-QT-C6以开始游戏", "Connect T-QT-C6 to start"));
@@ -784,7 +797,10 @@ esp_err_t page_game_on_exit(void)
     s_muyu_fx = NULL;
     s_muyu_img = NULL;
     s_muyu_frame = 0;
-    /* The GIF frames live in flash; the dsc just points at them. */
+    if (s_muyu_pixels != NULL) {
+        heap_caps_free(s_muyu_pixels);
+        s_muyu_pixels = NULL;
+    }
     for (int i = 0; i < GRID_N; i++) {
         for (int j = 0; j < GRID_N; j++) {
             s_cells[i][j] = NULL;
