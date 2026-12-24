@@ -38,3 +38,5 @@ tools_probe_*
 Thumbs.db
 .vscode/
 .idea/
+.claude/
+.agents/
